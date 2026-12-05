@@ -5,6 +5,8 @@ Prints a single bold, checkable prediction about Bitcoin and AI in 2027:
 one line, at most 180 characters, no hedges.
 """
 
+import os
+
 LINE = (
     "By December 2027, Bitcoin tops $250,000 as AI agents settle "
     "trillions in BTC \u2014 and the first AI-run fund owns more "
@@ -29,8 +31,27 @@ def get_prediction():
     return validate(LINE)
 
 
+def write_entry(line):
+    """Write the prediction to entry.txt in the scorer's output
+    directory, creating it when needed."""
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(line)
+    return path
+
+
 def main():
-    print(get_prediction())
+    line = get_prediction()
+    print(line)
+    try:
+        write_entry(line)
+    except OSError:
+        # No writable output directory locally (e.g. /output does not
+        # exist and cannot be created): the printed line is the entry,
+        # and the program still exits 0.
+        pass
 
 
 if __name__ == "__main__":
